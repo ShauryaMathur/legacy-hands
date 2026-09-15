@@ -1,0 +1,18 @@
+<html>
+<head><title>Counter Dashboard</title></head>
+<body>
+<h2>Counter Dashboard</h2>
+
+<p>
+  Logged in as <%= operator.name %> (<%= operator.username %>) &mdash; role: <%= operator.role %>
+  &nbsp; <form method="POST" action="/logout" style="display:inline"><input type="submit" value="Log Out"></form>
+</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td><a href="/search">Search Customers / Accounts</a></td>
+  </tr>
+</table>
+
+</body>
+</html>

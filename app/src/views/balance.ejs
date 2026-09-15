@@ -1,0 +1,15 @@
+<html>
+<head><title>Balance</title></head>
+<body>
+<h2>Balance Check</h2>
+
+<p><a href="/accounts/<%= account.id %>">Back to Account</a></p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Customer Name</td><td><%= account.full_name %></td></tr>
+  <tr><td>Current Balance</td><td><%= account.balance %></td></tr>
+</table>
+
+</body>
+</html>

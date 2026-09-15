@@ -1,0 +1,14 @@
+<html>
+<head><title>Permission Denied</title></head>
+<body>
+<h2>Permission Denied</h2>
+
+<p>
+  Your role (<%= operator ? operator.role : 'unknown' %>) is not permitted to perform this action.
+  Requires one of: <%= requiredRoles.join(', ') %>.
+</p>
+
+<p><a href="/dashboard">Back to Dashboard</a></p>
+
+</body>
+</html>

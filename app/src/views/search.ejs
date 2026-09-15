@@ -1,0 +1,46 @@
+<html>
+<head><title>Search</title></head>
+<body>
+<h2>Search Customers / Accounts</h2>
+
+<p><a href="/dashboard">Back to Dashboard</a></p>
+
+<form method="GET" action="/search">
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td>Account Number / Name / Phone</td>
+    <td><input type="text" name="query" value="<%= query %>"></td>
+    <td><input type="submit" value="Search"></td>
+  </tr>
+</table>
+</form>
+
+<% if (results !== null) { %>
+  <% if (results.length === 0) { %>
+    <p><b>No records found.</b></p>
+  <% } else { %>
+    <table border="1" cellpadding="4" cellspacing="0">
+      <tr>
+        <td>Account Number</td>
+        <td>Customer Name</td>
+        <td>Phone</td>
+        <td>Account Type</td>
+        <td>Balance</td>
+        <td></td>
+      </tr>
+      <% results.forEach(function(r) { %>
+        <tr>
+          <td><%= r.account_number %></td>
+          <td><%= r.full_name %></td>
+          <td><%= r.phone %></td>
+          <td><%= r.account_type %></td>
+          <td><%= r.balance %></td>
+          <td><a href="/accounts/<%= r.account_id %>">View</a></td>
+        </tr>
+      <% }); %>
+    </table>
+  <% } %>
+<% } %>
+
+</body>
+</html>

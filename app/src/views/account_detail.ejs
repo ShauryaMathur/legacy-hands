@@ -1,0 +1,60 @@
+<html>
+<head><title>Account Detail</title></head>
+<body>
+<h2>Account Detail</h2>
+
+<p><a href="/search">Back to Search</a> | <a href="/dashboard">Dashboard</a></p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Customer Name</td><td><%= account.full_name %></td></tr>
+  <tr><td>Date of Birth</td><td><%= account.dob ? account.dob.toISOString().slice(0,10) : '' %></td></tr>
+  <tr><td>Address</td><td><%= account.address %></td></tr>
+  <tr><td>Phone</td><td><%= account.phone %></td></tr>
+  <tr><td>ID Proof Number</td><td><%= account.id_proof_number %></td></tr>
+</table>
+
+<br>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Account Type</td><td><%= account.account_type %></td></tr>
+  <tr><td>Status</td><td><%= account.status %></td></tr>
+  <tr><td>Current Balance</td><td><%= account.balance %></td></tr>
+  <tr><td>Opened Date</td><td><%= account.opened_date.toISOString().slice(0,10) %></td></tr>
+</table>
+
+<br>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td><a href="/accounts/<%= account.id %>/balance">Check Balance</a></td>
+    <td><a href="/accounts/<%= account.id %>/fd/new">Open FD</a></td>
+  </tr>
+</table>
+
+<% if (fds.length > 0) { %>
+  <h3>Fixed Deposits</h3>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <tr>
+      <td>Reference</td><td>Principal</td><td>Tenure (months)</td><td>Rate</td>
+      <td>Maturity Date</td><td>Maturity Amount</td><td>Status</td>
+    </tr>
+    <% fds.forEach(function(fd) { %>
+      <tr>
+        <td><%= fd.reference_number %></td>
+        <td><%= fd.principal_amount %></td>
+        <td><%= fd.tenure_months %></td>
+        <td><%= fd.interest_rate %>%</td>
+        <td><%= fd.maturity_date.toISOString().slice(0,10) %></td>
+        <td><%= fd.maturity_amount %></td>
+        <td><%= fd.status %></td>
+      </tr>
+    <% }); %>
+  </table>
+<% } %>
+
+<h3>Recent Transactions</h3>
+<iframe src="/accounts/<%= account.id %>/transactions" width="700" height="220" frameborder="1"></iframe>
+
+</body>
+</html>

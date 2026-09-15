@@ -1,0 +1,35 @@
+<html>
+<head><title>Review Fixed Deposit</title></head>
+<body>
+<h2>Review Fixed Deposit</h2>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Customer Name</td><td><%= account.full_name %></td></tr>
+  <tr><td>Principal Amount</td><td><%= principal %></td></tr>
+  <tr><td>Tenure</td><td><%= tenure %> months</td></tr>
+  <tr><td>Interest Rate</td><td><%= rate %>% p.a.</td></tr>
+  <tr><td>Maturity Date</td><td><%= maturityDate.toISOString().slice(0,10) %></td></tr>
+  <tr><td>Maturity Amount</td><td><%= maturityAmount.toFixed(2) %></td></tr>
+</table>
+
+<br>
+
+<script>
+function confirmFdSubmit() {
+  return confirm('Are you sure you want to submit this Fixed Deposit request?');
+}
+</script>
+
+<form method="POST" action="/accounts/<%= account.id %>/fd/confirm" onsubmit="return confirmFdSubmit()">
+  <input type="hidden" name="principal" value="<%= principal %>">
+  <input type="hidden" name="tenure" value="<%= tenure %>">
+  <input type="submit" value="Confirm">
+</form>
+
+<form method="GET" action="/accounts/<%= account.id %>">
+  <input type="submit" value="Cancel">
+</form>
+
+</body>
+</html>

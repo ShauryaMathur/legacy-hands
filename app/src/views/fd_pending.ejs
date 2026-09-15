@@ -1,0 +1,23 @@
+<html>
+<head><title>Awaiting Approval</title></head>
+<body>
+<h2>Awaiting Supervisor Approval</h2>
+
+<p>
+  This Fixed Deposit request exceeds your approval authority as a Teller and has been
+  submitted for Assistant Manager approval. It is <b>not yet complete</b>.
+</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Approval Request ID</td><td><%= approvalRequestId %></td></tr>
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Principal Amount</td><td><%= principal %></td></tr>
+  <tr><td>Tenure</td><td><%= tenure %> months</td></tr>
+  <tr><td>Interest Rate</td><td><%= rate %>% p.a.</td></tr>
+  <tr><td>Status</td><td>Pending</td></tr>
+</table>
+
+<p><a href="/accounts/<%= account.id %>">Back to Account</a></p>
+
+</body>
+</html>

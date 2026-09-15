@@ -1,0 +1,31 @@
+<html>
+<head><title>Bank Teller System - Login</title></head>
+<body>
+<h2>Teller Operator Login</h2>
+
+<% if (expired) { %>
+  <p><b>Your session has expired. Please log in again.</b></p>
+<% } %>
+
+<% if (error) { %>
+  <p><b><%= error %></b></p>
+<% } %>
+
+<form method="POST" action="/login">
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td>Username</td>
+    <td><input type="text" name="username" value="<%= username %>"></td>
+  </tr>
+  <tr>
+    <td>Password</td>
+    <td><input type="password" name="password"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><input type="submit" value="Log In"></td>
+  </tr>
+</table>
+</form>
+
+</body>
+</html>

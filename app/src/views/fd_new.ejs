@@ -1,0 +1,47 @@
+<html>
+<head><title>Open Fixed Deposit</title></head>
+<body>
+<h2>Open Fixed Deposit</h2>
+
+<p><a href="/accounts/<%= account.id %>">Back to Account</a></p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Customer Name</td><td><%= account.full_name %></td></tr>
+</table>
+
+<br>
+
+<% if (errors.length > 0) { %>
+  <ul>
+    <% errors.forEach(function(e) { %><li><b><%= e %></b></li><% }); %>
+  </ul>
+<% } %>
+
+<form method="POST" action="/accounts/<%= account.id %>/fd/new">
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td>Principal Amount</td>
+    <td><input type="text" name="principal" value="<%= principal %>"></td>
+  </tr>
+  <tr>
+    <td>Tenure</td>
+    <td>
+      <select name="tenure">
+        <option value="">-- select --</option>
+        <% tenureOptions.forEach(function(t) { %>
+          <option value="<%= t %>" <%= String(tenure) === String(t) ? 'selected' : '' %>>
+            <%= t %> months (<%= rates[t] %>% p.a.)
+          </option>
+        <% }); %>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2"><input type="submit" value="Continue"></td>
+  </tr>
+</table>
+</form>
+
+</body>
+</html>

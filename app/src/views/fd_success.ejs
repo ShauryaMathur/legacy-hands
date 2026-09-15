@@ -1,0 +1,21 @@
+<html>
+<head><title>Fixed Deposit Opened</title></head>
+<body>
+<h2>Fixed Deposit Opened</h2>
+
+<p><b>Success.</b> The fixed deposit has been created.</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>FD Reference Number</td><td><%= referenceNumber %></td></tr>
+  <tr><td>Account Number</td><td><%= account.account_number %></td></tr>
+  <tr><td>Principal Amount</td><td><%= principal %></td></tr>
+  <tr><td>Tenure</td><td><%= tenure %> months</td></tr>
+  <tr><td>Interest Rate</td><td><%= rate %>% p.a.</td></tr>
+  <tr><td>Maturity Date</td><td><%= maturityDate.toISOString().slice(0,10) %></td></tr>
+  <tr><td>Maturity Amount</td><td><%= maturityAmount.toFixed(2) %></td></tr>
+</table>
+
+<p><a href="/accounts/<%= account.id %>">Back to Account</a></p>
+
+</body>
+</html>

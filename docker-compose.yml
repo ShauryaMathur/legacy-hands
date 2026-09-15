@@ -1,0 +1,26 @@
+services:
+  bank-app:
+    build: ./app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgres://bankapp:bankapp_pw@postgres:5432/bankapp
+      SESSION_SECRET: local-dev-session-secret-change-me
+      PORT: 3000
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: bankapp
+      POSTGRES_USER: bankapp
+      POSTGRES_PASSWORD: bankapp_pw
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  pgdata:
