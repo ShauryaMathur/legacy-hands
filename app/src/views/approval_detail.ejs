@@ -1,0 +1,30 @@
+<html>
+<head><title>Review Approval Request</title></head>
+<body>
+<h2>Review Approval Request</h2>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Request ID</td><td><%= request.id %></td></tr>
+  <tr><td>Requested By</td><td><%= request.requested_by_name %> (<%= request.requested_by_username %>)</td></tr>
+  <tr><td>Account Number</td><td><%= request.account_number %></td></tr>
+  <tr><td>Principal Amount</td><td><%= request.amount %></td></tr>
+  <tr><td>Tenure</td><td><%= request.details.tenure_months %> months</td></tr>
+  <tr><td>Interest Rate</td><td><%= request.details.interest_rate %>% p.a.</td></tr>
+  <tr><td>Maturity Amount</td><td><%= Number(request.details.maturity_amount).toFixed(2) %></td></tr>
+  <tr><td>Status</td><td><%= request.status %></td></tr>
+</table>
+
+<p>
+  <form method="POST" action="/approvals/<%= request.id %>/approve" style="display:inline">
+    <input type="submit" value="Approve">
+  </form>
+  &nbsp;
+  <form method="POST" action="/approvals/<%= request.id %>/reject" style="display:inline">
+    <input type="submit" value="Reject">
+  </form>
+</p>
+
+<p><a href="/approvals">Back to Pending Approvals</a></p>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<html>
+<head><title>Agent Console</title></head>
+<body>
+<h2>Agent Console</h2>
+
+<p><a href="/dashboard">Back to Dashboard</a></p>
+
+<p>
+  Type a goal in plain English. If a matching capability is already known,
+  it replays deterministically (no LLM). Otherwise the agent discovers it
+  live -- a real browser window opens on the machine running the agent
+  service so you can watch it click.
+</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td>Goal</td>
+    <td><input type="text" id="goalInput" size="70" value="Open a fixed deposit for account 100200300007, principal 50000, tenure 12 months"></td>
+  </tr>
+  <tr>
+    <td>Authorize risky actions</td>
+    <td>
+      <input type="checkbox" id="allowRiskyInput">
+      <span>(skip human escalation for irreversible steps, e.g. FD Confirm -- otherwise the agent pauses and needs a human at its own terminal)</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2"><input type="submit" value="Run" id="runButton"></td>
+  </tr>
+</table>
+
+<h3>Result</h3>
+<div id="resultBanner">(nothing run yet)</div>
+
+<h3>Log</h3>
+<pre id="logPanel" style="border: 1px solid black; height: 400px; overflow-y: scroll; padding: 5px; white-space: pre-wrap;"></pre>
+
+<script>
+var AGENT_SERVICE_URL = "http://localhost:8000";
+
+document.getElementById("runButton").addEventListener("click", function () {
+  runGoal(document.getElementById("goalInput").value, document.getElementById("allowRiskyInput").checked);
+});
+
+function appendLog(line) {
+  var panel = document.getElementById("logPanel");
+  panel.textContent += line + "\n";
+  panel.scrollTop = panel.scrollHeight;
+}
+
+function summarizeLogEvent(event) {
+  if (event.phase === "observe") {
+    return "  observing: " + event.observation.url;
+  }
+  if (event.phase === "guardrail_filter") {
+    return "  guardrail: risky=" + event.risky + " allowed=" + event.allowed;
+  }
+  if (event.phase === "decide") {
+    return "  decide: " + event.llm_output.action_type + " candidate #" + event.llm_output.candidate_id +
+           " value=" + JSON.stringify(event.llm_output.value) + " -- " + event.llm_output.reasoning;
+  }
+  if (event.phase === "resolve") {
+    return "  resolve: " + JSON.stringify(event.resolved_locator || event.action_result);
+  }
+  if (event.phase === "act") {
+    return "  act: " + event.action_result;
+  }
+  if (event.phase === "outcome_check") {
+    return "  outcome_check: " + event.outcome_match;
+  }
+  if (event.phase === "record") {
+    return "  recorded graph: " + event.node_count + " nodes";
+  }
+  return "  " + event.phase + ": " + JSON.stringify(event);
+}
+
+async function runGoal(goal, allowRisky) {
+  var logPanel = document.getElementById("logPanel");
+  var resultBanner = document.getElementById("resultBanner");
+  logPanel.textContent = "";
+  resultBanner.textContent = "running...";
+
+  var resp;
+  try {
+    resp = await fetch(AGENT_SERVICE_URL + "/agent/invoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal: goal, allow_risky: allowRisky })
+    });
+  } catch (err) {
+    resultBanner.textContent = "ERROR: could not reach agent service at " + AGENT_SERVICE_URL + " (" + err + ")";
+    return;
+  }
+
+  var reader = resp.body.getReader();
+  var decoder = new TextDecoder();
+  var buffer = "";
+  var stepCounter = 0;
+
+  while (true) {
+    var chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+
+    var parts = buffer.split("\n\n");
+    buffer = parts.pop();
+
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (part.indexOf("data: ") !== 0) continue;
+      var event = JSON.parse(part.slice(6));
+
+      if (event.type === "route") {
+        appendLog("[router] matched=" + (event.matched_capability || "(none, will discover)") + " -- " + event.reasoning);
+      } else if (event.type === "log") {
+        if (event.phase === "act") stepCounter++;
+        appendLog("step " + event.step_index + " [" + event.phase + "]" + summarizeLogEvent(event).replace(/^  \w+:/, ""));
+      } else if (event.type === "saved_draft") {
+        appendLog("[recorder] saved NEW capability '" + event.capability_name + "' as a DRAFT -- needs approval before it can replay unattended (scripts/approve_capability.py)");
+      } else if (event.type === "record_failed") {
+        appendLog("[recorder] could not save a reusable capability from this run: " + event.detail);
+      } else if (event.type === "final") {
+        var status = event.status || (event.outcome === "success" ? "success" : event.outcome);
+        resultBanner.textContent = "[" + event.mode + "] " + status +
+          (event.outputs ? " -- outputs: " + JSON.stringify(event.outputs) : "") +
+          (event.detail ? " -- " + event.detail : "");
+      } else if (event.type === "error") {
+        resultBanner.textContent = "ERROR: " + event.detail;
+      }
+    }
+  }
+}
+</script>
+
+</body>
+</html>

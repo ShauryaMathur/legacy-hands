@@ -12,6 +12,19 @@
   <tr>
     <td><a href="/search">Search Customers / Accounts</a></td>
   </tr>
+  <tr>
+    <td><a href="/agent-console">Agent Console</a></td>
+  </tr>
+  <% if (operator.role === 'teller' || operator.role === 'assistant_manager') { %>
+  <tr>
+    <td><a href="/accounts/new">Open New Account</a></td>
+  </tr>
+  <% } %>
+  <% if (operator.role === 'assistant_manager') { %>
+  <tr>
+    <td><a href="/approvals">Pending Approvals</a></td>
+  </tr>
+  <% } %>
 </table>
 
 </body>

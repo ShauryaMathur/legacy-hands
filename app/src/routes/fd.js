@@ -1,30 +1,8 @@
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { loadAccountWithCustomer } = require('./accounts');
-const { FD_ALLOWED_ROLES, FD_AUTO_APPROVE_ROLES, FD_INTEREST_RATES, FD_TENURE_OPTIONS } = require('../config');
-
-function computeFdMaturity(principal, tenureMonths) {
-  const rate = FD_INTEREST_RATES[tenureMonths];
-  const maturityAmount = principal * (1 + (rate / 100) * (tenureMonths / 12));
-  const maturityDate = new Date();
-  maturityDate.setMonth(maturityDate.getMonth() + tenureMonths);
-  return { rate, maturityAmount, maturityDate };
-}
-
-function validateFdInput(principalRaw, tenureRaw) {
-  const errors = [];
-  const principal = Number(principalRaw);
-  const tenure = Number(tenureRaw);
-
-  if (!principalRaw || Number.isNaN(principal) || principal <= 0) {
-    errors.push('Principal amount must be a positive number.');
-  }
-  if (!FD_TENURE_OPTIONS.includes(tenure)) {
-    errors.push('Tenure must be one of the offered options.');
-  }
-
-  return { errors, principal, tenure };
-}
+const { FD_ALLOWED_ROLES, FD_AUTO_APPROVE_ROLES, FD_TENURE_OPTIONS, FD_INTEREST_RATES } = require('../config');
+const { computeFdMaturity, validateFdInput, createFixedDeposit } = require('../lib/fdOperations');
 
 module.exports = function fdRoutes(pool) {
   const router = express.Router();
@@ -52,8 +30,7 @@ module.exports = function fdRoutes(pool) {
       return res.status(404).render('errors/not_found', { operator: req.session.operator, what: 'account' });
     }
 
-    const { principalRaw, tenureRaw } = { principalRaw: req.body.principal, tenureRaw: req.body.tenure };
-    const { errors, principal, tenure } = validateFdInput(principalRaw, tenureRaw);
+    const { errors, principal, tenure } = validateFdInput(req.body.principal, req.body.tenure);
 
     if (errors.length > 0) {
       // Malformed input: re-render the same form with the error, not a crash/500.
@@ -63,8 +40,8 @@ module.exports = function fdRoutes(pool) {
         tenureOptions: FD_TENURE_OPTIONS,
         rates: FD_INTEREST_RATES,
         errors,
-        principal: principalRaw || '',
-        tenure: tenureRaw || '',
+        principal: req.body.principal || '',
+        tenure: req.body.tenure || '',
       });
     }
 
@@ -104,46 +81,26 @@ module.exports = function fdRoutes(pool) {
     const operator = req.session.operator;
 
     if (FD_AUTO_APPROVE_ROLES.includes(operator.role)) {
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
+      const referenceNumber = await createFixedDeposit(pool, {
+        accountId: account.id,
+        principal,
+        tenure,
+        rate,
+        maturityDate,
+        maturityAmount,
+        operatorId: operator.id,
+      });
 
-        const fdRes = await client.query(
-          `INSERT INTO fixed_deposits
-             (account_id, principal_amount, tenure_months, interest_rate,
-              maturity_date, maturity_amount, status, opened_by)
-           VALUES ($1, $2, $3, $4, $5, $6, 'active', $7)
-           RETURNING id`,
-          [account.id, principal, tenure, rate, maturityDate, maturityAmount, operator.id]
-        );
-        const fdId = fdRes.rows[0].id;
-        const referenceNumber = `FD${String(fdId).padStart(6, '0')}`;
-        await client.query('UPDATE fixed_deposits SET reference_number = $1 WHERE id = $2', [referenceNumber, fdId]);
-
-        await client.query(
-          `INSERT INTO transactions (account_id, type, amount, operator_id, balance_after)
-           VALUES ($1, 'fd_open', $2, $3, (SELECT balance FROM accounts WHERE id = $1))`,
-          [account.id, principal, operator.id]
-        );
-
-        await client.query('COMMIT');
-
-        return res.render('fd_success', {
-          operator,
-          account,
-          referenceNumber,
-          principal,
-          tenure,
-          rate,
-          maturityAmount,
-          maturityDate,
-        });
-      } catch (err) {
-        await client.query('ROLLBACK');
-        throw err;
-      } finally {
-        client.release();
-      }
+      return res.render('fd_success', {
+        operator,
+        account,
+        referenceNumber,
+        principal,
+        tenure,
+        rate,
+        maturityAmount,
+        maturityDate,
+      });
     }
 
     // Teller: goes to a pending approval request instead of completing immediately.

@@ -1,0 +1,30 @@
+<html>
+<head><title>ID Verification Required</title></head>
+<body>
+<h2>ID Verification Required</h2>
+
+<p>
+  <b>No account has been created yet.</b> Compare the ID proof below against the
+  physical/scanned document before proceeding. This step cannot be completed
+  automatically.
+</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><td>Full Name</td><td><%= application.full_name %></td></tr>
+  <tr><td>Date of Birth</td><td><%= application.dob %></td></tr>
+  <tr><td>Address</td><td><%= application.address %></td></tr>
+  <tr><td>Phone</td><td><%= application.phone %></td></tr>
+  <tr><td>ID Proof Type</td><td><%= application.id_proof_type.toUpperCase() %></td></tr>
+  <tr><td>ID Proof Number</td><td><%= application.id_proof_number %></td></tr>
+  <tr><td>Account Type</td><td><%= application.account_type %></td></tr>
+  <tr><td>Initial Deposit</td><td><%= application.initial_deposit %></td></tr>
+</table>
+
+<p>
+  <form method="POST" action="/accounts/new/<%= application.id %>/verify">
+    <input type="submit" value="Verify ID Proof &amp; Open Account">
+  </form>
+</p>
+
+</body>
+</html>

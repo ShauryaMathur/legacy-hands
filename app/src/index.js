@@ -3,14 +3,17 @@ const express = require('express');
 const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 
-const { pool, waitForDatabase } = require('./db');
+const { pool, waitForDatabase } = require('./db/pool');
 const { ensureSchemaAndSeed } = require('./db/migrate');
 
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const customerRoutes = require('./routes/customers');
 const accountRoutes = require('./routes/accounts');
+const newAccountRoutes = require('./routes/new_account');
 const fdRoutes = require('./routes/fd');
+const approvalRoutes = require('./routes/approvals');
+const agentConsoleRoutes = require('./routes/agent_console');
 
 const PORT = process.env.PORT || 3000;
 // Short idle expiry so a "session timeout mid-flow" case can be triggered on demand
@@ -46,8 +49,13 @@ async function main() {
   app.use(authRoutes(pool));
   app.use(dashboardRoutes());
   app.use(customerRoutes(pool));
+  // Registered before accountRoutes: GET/POST /accounts/new must match here, not
+  // fall through to accountRoutes' GET /accounts/:id with :id literally = "new".
+  app.use(newAccountRoutes(pool));
   app.use(accountRoutes(pool));
   app.use(fdRoutes(pool));
+  app.use(approvalRoutes(pool));
+  app.use(agentConsoleRoutes());
 
   app.use((req, res) => {
     res.status(404).render('errors/not_found', { operator: req.session && req.session.operator, what: 'page' });

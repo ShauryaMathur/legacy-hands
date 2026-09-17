@@ -67,3 +67,27 @@ CREATE TABLE IF NOT EXISTS approval_requests (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   resolved_at TIMESTAMPTZ
 );
+
+-- Opening a brand-new account (new customer, not yet in `customers`) always stops here
+-- first, not in `customers`/`accounts` directly -- nothing real exists until a human has
+-- actually looked at the ID proof and verified it. This is a different kind of gate from
+-- approval_requests: it isn't waiting on a higher authority to authorize an amount, it's
+-- waiting on a human to do something the system has no way to do itself (compare a photo
+-- ID against the person in front of them).
+CREATE TABLE IF NOT EXISTS account_applications (
+  id SERIAL PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  dob DATE,
+  address TEXT,
+  phone TEXT,
+  id_proof_type TEXT NOT NULL,
+  id_proof_number TEXT NOT NULL,
+  account_type TEXT NOT NULL CHECK (account_type IN ('savings', 'current')),
+  initial_deposit NUMERIC(14, 2) NOT NULL,
+  requested_by INTEGER NOT NULL REFERENCES operators(id),
+  status TEXT NOT NULL DEFAULT 'pending_id_verification' CHECK (status IN ('pending_id_verification', 'verified')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  verified_by INTEGER REFERENCES operators(id),
+  verified_at TIMESTAMPTZ,
+  account_id INTEGER REFERENCES accounts(id) -- set once the real account exists, at verification time
+);

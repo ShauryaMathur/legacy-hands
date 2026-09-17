@@ -1,0 +1,68 @@
+<html>
+<head><title>Open New Account</title></head>
+<body>
+<h2>Open New Account</h2>
+
+<p><a href="/dashboard">Back to Dashboard</a></p>
+
+<% if (errors.length > 0) { %>
+  <ul>
+    <% errors.forEach(function(e) { %><li><b><%= e %></b></li><% }); %>
+  </ul>
+<% } %>
+
+<form method="POST" action="/accounts/new">
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <td>Full Name</td>
+    <td><input type="text" name="full_name" value="<%= form.full_name || '' %>"></td>
+  </tr>
+  <tr>
+    <td>Date of Birth</td>
+    <td><input type="text" name="dob" value="<%= form.dob || '' %>" placeholder="YYYY-MM-DD"></td>
+  </tr>
+  <tr>
+    <td>Address</td>
+    <td><input type="text" name="address" value="<%= form.address || '' %>"></td>
+  </tr>
+  <tr>
+    <td>Phone</td>
+    <td><input type="text" name="phone" value="<%= form.phone || '' %>"></td>
+  </tr>
+  <tr>
+    <td>ID Proof Type</td>
+    <td>
+      <select name="id_proof_type">
+        <option value="">-- select --</option>
+        <% idProofTypes.forEach(function(t) { %>
+          <option value="<%= t %>" <%= form.id_proof_type === t ? 'selected' : '' %>><%= t.toUpperCase() %></option>
+        <% }); %>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td>ID Proof Number</td>
+    <td><input type="text" name="id_proof_number" value="<%= form.id_proof_number || '' %>"></td>
+  </tr>
+  <tr>
+    <td>Account Type</td>
+    <td>
+      <select name="account_type">
+        <option value="">-- select --</option>
+        <option value="savings" <%= form.account_type === 'savings' ? 'selected' : '' %>>Savings</option>
+        <option value="current" <%= form.account_type === 'current' ? 'selected' : '' %>>Current</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td>Initial Deposit</td>
+    <td><input type="text" name="initial_deposit" value="<%= form.initial_deposit || '' %>"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><input type="submit" value="Continue"></td>
+  </tr>
+</table>
+</form>
+
+</body>
+</html>

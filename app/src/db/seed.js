@@ -132,4 +132,4 @@ async function seed(pool) {
   }
 }
 
-module.exports = { seed, DEMO_PASSWORD };
+module.exports = { seed };

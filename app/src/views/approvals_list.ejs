@@ -1,0 +1,35 @@
+<html>
+<head><title>Pending Approvals</title></head>
+<body>
+<h2>Pending Approvals</h2>
+
+<p>
+  Logged in as <%= operator.name %> (<%= operator.username %>) &mdash; role: <%= operator.role %>
+</p>
+
+<% if (requests.length === 0) { %>
+  <p>No records found.</p>
+<% } else { %>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <tr>
+      <th>Request ID</th><th>Requested By</th><th>Account Number</th>
+      <th>Amount</th><th>Tenure</th><th>Requested At</th><th></th>
+    </tr>
+    <% requests.forEach(function(r) { %>
+      <tr>
+        <td><%= r.id %></td>
+        <td><%= r.requested_by_name %> (<%= r.requested_by_username %>)</td>
+        <td><%= r.account_number %></td>
+        <td><%= r.amount %></td>
+        <td><%= r.details.tenure_months %> months</td>
+        <td><%= r.created_at.toISOString().slice(0,10) %></td>
+        <td><a href="/approvals/<%= r.id %>">Review</a></td>
+      </tr>
+    <% }); %>
+  </table>
+<% } %>
+
+<p><a href="/dashboard">Back to Dashboard</a></p>
+
+</body>
+</html>
