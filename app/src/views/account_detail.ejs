@@ -32,8 +32,8 @@
   </tr>
 </table>
 
+<h3>Fixed Deposits</h3>
 <% if (fds.length > 0) { %>
-  <h3>Fixed Deposits</h3>
   <table border="1" cellpadding="4" cellspacing="0">
     <tr>
       <td>Reference</td><td>Principal</td><td>Tenure (months)</td><td>Rate</td>
@@ -51,10 +51,14 @@
       </tr>
     <% }); %>
   </table>
+<% } else { %>
+  <p>No active Fixed Deposits found for this account.</p>
 <% } %>
 
 <h3>Recent Transactions</h3>
 <iframe src="/accounts/<%= account.id %>/transactions" width="700" height="220" frameborder="1"></iframe>
+
+<%- include('partials/agent_widget', { operator: operator }) %>
 
 </body>
 </html>

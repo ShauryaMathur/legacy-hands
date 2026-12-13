@@ -1,0 +1,126 @@
+{
+  "artifact_id": "approve_pending_fixed_deposit_v1",
+  "capability_name": "approve_pending_fixed_deposit",
+  "description": "Approve a pending fixed deposit request for a specified account.",
+  "version": 1,
+  "status": "approved",
+  "entry_points": {
+    "from_dashboard": {
+      "precondition_path": [],
+      "resumes_at": "n1_pending_approvals",
+      "start_url": "http://localhost:3000/dashboard"
+    }
+  },
+  "input_schema": {},
+  "output_schema": {
+    "fd_reference_number": {
+      "type": "string",
+      "format": null
+    },
+    "principal_amount": {
+      "type": "string",
+      "format": null
+    },
+    "tenure": {
+      "type": "string",
+      "format": null
+    },
+    "interest_rate": {
+      "type": "string",
+      "format": null
+    },
+    "maturity_date": {
+      "type": "string",
+      "format": null
+    },
+    "maturity_amount": {
+      "type": "string",
+      "format": null
+    }
+  },
+  "nodes": {
+    "n1_pending_approvals": {
+      "action": {
+        "action_type": "click",
+        "purpose": "pending_approvals",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Pending Approvals"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_pending_approvals",
+          "matcher": "Pending Approvals",
+          "outcome": null,
+          "next": "n2_review",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n2_review": {
+      "action": {
+        "action_type": "click",
+        "purpose": "review",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Review"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_review_approval_request",
+          "matcher": "Review Approval Request",
+          "outcome": null,
+          "next": "n3_approve",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n3_approve": {
+      "action": {
+        "action_type": "click",
+        "purpose": "approve",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Approve"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": true
+      },
+      "edges": [
+        {
+          "purpose": "success",
+          "matcher": "Fixed Deposit Opened",
+          "outcome": "success",
+          "next": null,
+          "terminal": true,
+          "extract": {
+            "fd_reference_number": "FD Reference Number",
+            "principal_amount": "Principal Amount",
+            "tenure": "Tenure",
+            "interest_rate": "Interest Rate",
+            "maturity_date": "Maturity Date",
+            "maturity_amount": "Maturity Amount"
+          }
+        }
+      ]
+    }
+  },
+  "tenant_overrides": {}
+}

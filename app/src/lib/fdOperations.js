@@ -1,4 +1,4 @@
-const { FD_INTEREST_RATES, FD_TENURE_OPTIONS } = require('../config');
+const { FD_INTEREST_RATES, FD_TENURE_OPTIONS, FD_MIN_PRINCIPAL_AMOUNT } = require('../config');
 
 function computeFdMaturity(principal, tenureMonths) {
   const rate = FD_INTEREST_RATES[tenureMonths];
@@ -15,6 +15,11 @@ function validateFdInput(principalRaw, tenureRaw) {
 
   if (!principalRaw || Number.isNaN(principal) || principal <= 0) {
     errors.push('Principal amount must be a positive number.');
+  } else if (principal < FD_MIN_PRINCIPAL_AMOUNT) {
+    // Message text (not the configured number) is what discovery_agent's taxonomy
+    // matches on -- see agent/artifacts/_taxonomy.json's "invalid_fd_principal" entry --
+    // so this stays discoverable even if FD_MIN_PRINCIPAL_AMOUNT changes later.
+    errors.push(`Principal amount must be at least ₹${FD_MIN_PRINCIPAL_AMOUNT.toLocaleString('en-IN')}.`);
   }
   if (!FD_TENURE_OPTIONS.includes(tenure)) {
     errors.push('Tenure must be one of the offered options.');

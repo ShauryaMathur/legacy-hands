@@ -1,0 +1,153 @@
+{
+  "artifact_id": "check_account_balance_v1",
+  "capability_name": "check_account_balance",
+  "description": "Retrieve the current balance for a bank account, identified by account number, customer name, or phone number.",
+  "version": 1,
+  "status": "approved",
+  "entry_points": {
+    "from_dashboard": {
+      "precondition": null,
+      "resumes_at": "n1_search_customers_accounts",
+      "start_url": "http://localhost:3000/dashboard"
+    }
+  },
+  "input_schema": {
+    "account_number_name_phone": {
+      "type": "string",
+      "required": true,
+      "enum": null,
+      "description": "The account number, the customer's full or partial name, or their phone number -- any one of these identifies the account; a bare name like 'Rohit Sharma' is a perfectly valid value here, not just a literal account number."
+    }
+  },
+  "output_schema": {
+    "account_type": {
+      "type": "string",
+      "format": null
+    },
+    "status": {
+      "type": "string",
+      "format": null
+    },
+    "current_balance": {
+      "type": "string",
+      "format": null
+    },
+    "opened_date": {
+      "type": "string",
+      "format": null
+    }
+  },
+  "nodes": {
+    "n1_search_customers_accounts": {
+      "action": {
+        "action_type": "click",
+        "purpose": "search_customers_accounts",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Search Customers / Accounts"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n2_account_number_name_phone",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n2_account_number_name_phone": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "account_number_name_phone",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Account Number / Name / Phone"
+        },
+        "param": "account_number_name_phone",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n3_search",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n3_search": {
+      "action": {
+        "action_type": "click",
+        "purpose": "search",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Search"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n4_row_match_view",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n4_row_match_view": {
+      "action": {
+        "action_type": "click",
+        "purpose": "row_match_view",
+        "target": {
+          "kind": "row_match",
+          "role": "link",
+          "control_name": "View",
+          "match_param": "account_number_name_phone"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "account_detail",
+          "matcher": "Account Detail",
+          "outcome": "account_detail",
+          "next": null,
+          "terminal": true,
+          "extract": {
+            "account_type": "Account Type",
+            "status": "Status",
+            "current_balance": "Current Balance",
+            "opened_date": "Opened Date"
+          }
+        }
+      ]
+    }
+  },
+  "tenant_overrides": {}
+}

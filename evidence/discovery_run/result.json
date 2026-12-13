@@ -1,0 +1,296 @@
+{
+  "outcome": "success",
+  "detail": null,
+  "history": [
+    {
+      "step": 1,
+      "url_before": "http://localhost:3000/dashboard",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 2,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Navigate to the customer search page to find [REDACTED_NAME]."
+      },
+      "candidate_acted_on": {
+        "id": 2,
+        "action_type": "click",
+        "role": "link",
+        "name": "Search Customers / Accounts",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Search Customers / Accounts"
+      ],
+      "resulting_notable_text": [
+        "Back to Dashboard"
+      ]
+    },
+    {
+      "step": 2,
+      "url_before": "http://localhost:3000/search",
+      "action": {
+        "action_type": "fill",
+        "candidate_id": 3,
+        "value": "[REDACTED_NAME]",
+        "goal_achieved": false,
+        "reasoning": "Enter the customer name '[REDACTED_NAME]' into the search textbox to initiate the search."
+      },
+      "candidate_acted_on": {
+        "id": 3,
+        "action_type": "fill",
+        "role": "textbox",
+        "name": "Account Number / Name / Phone",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Search Customers / Accounts"
+      ],
+      "resulting_notable_text": [
+        "Back to Dashboard"
+      ]
+    },
+    {
+      "step": 3,
+      "url_before": "http://localhost:3000/search",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 0,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Click the Search button to perform the search for [REDACTED_NAME]."
+      },
+      "candidate_acted_on": {
+        "id": 0,
+        "action_type": "click",
+        "role": "button",
+        "name": "Search (row: [REDACTED])",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Search Customers / Accounts"
+      ],
+      "resulting_notable_text": [
+        "Back to Dashboard"
+      ]
+    },
+    {
+      "step": 4,
+      "url_before": "http://localhost:3000/search?query=[REDACTED_NAME]",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 3,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Clicked the 'View' link for [REDACTED_NAME]'s account to open account details."
+      },
+      "candidate_acted_on": {
+        "id": 3,
+        "action_type": "click",
+        "role": "link",
+        "name": "View (row: [REDACTED])",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Account Detail",
+        "Fixed Deposits",
+        "Recent Transactions"
+      ],
+      "resulting_notable_text": [
+        "Back to Search | Dashboard"
+      ]
+    },
+    {
+      "step": 5,
+      "url_before": "http://localhost:3000/accounts/1",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 4,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Click the 'Open FD' link to start creating a new fixed deposit for this account."
+      },
+      "candidate_acted_on": {
+        "id": 4,
+        "action_type": "click",
+        "role": "link",
+        "name": "Open FD (row: [REDACTED])",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Open Fixed Deposit"
+      ],
+      "resulting_notable_text": [
+        "Back to Account"
+      ]
+    },
+    {
+      "step": 6,
+      "url_before": "http://localhost:3000/accounts/1/fd/new",
+      "action": {
+        "action_type": "fill",
+        "candidate_id": 3,
+        "value": "100000",
+        "goal_achieved": false,
+        "reasoning": "Fill the principal amount field with the required amount."
+      },
+      "candidate_acted_on": {
+        "id": 3,
+        "action_type": "fill",
+        "role": "textbox",
+        "name": "Principal Amount",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Open Fixed Deposit"
+      ],
+      "resulting_notable_text": [
+        "Back to Account"
+      ]
+    },
+    {
+      "step": 7,
+      "url_before": "http://localhost:3000/accounts/1/fd/new",
+      "action": {
+        "action_type": "select",
+        "candidate_id": 4,
+        "value": "12 months (6.5% p.a.)",
+        "goal_achieved": false,
+        "reasoning": "Select the 12\u2011month tenure for the FD."
+      },
+      "candidate_acted_on": {
+        "id": 4,
+        "action_type": "select",
+        "role": "select",
+        "name": "Tenure",
+        "options": [
+          "-- select --",
+          "6 months (5.5% p.a.)",
+          "12 months (6.5% p.a.)",
+          "24 months (7% p.a.)",
+          "36 months (7.5% p.a.)"
+        ],
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Open Fixed Deposit"
+      ],
+      "resulting_notable_text": [
+        "Back to Account"
+      ]
+    },
+    {
+      "step": 8,
+      "url_before": "http://localhost:3000/accounts/1/fd/new",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 0,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Proceed to submit the FD creation form."
+      },
+      "candidate_acted_on": {
+        "id": 0,
+        "action_type": "click",
+        "role": "button",
+        "name": "Continue",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [],
+      "resulting_headings": [
+        "Review Fixed Deposit"
+      ],
+      "resulting_notable_text": []
+    },
+    {
+      "step": 9,
+      "url_before": "http://localhost:3000/accounts/1/fd/new",
+      "action": {
+        "action_type": "click",
+        "candidate_id": 0,
+        "value": "",
+        "goal_achieved": false,
+        "reasoning": "Proceed to confirm the FD creation."
+      },
+      "candidate_acted_on": {
+        "id": 0,
+        "action_type": "click",
+        "role": "button",
+        "name": "Confirm",
+        "options": null,
+        "current_value": null
+      },
+      "outcome": "continued",
+      "dialog_messages": [
+        "Are you sure you want to submit this Fixed Deposit request?"
+      ],
+      "resulting_headings": [
+        "Fixed Deposit Opened"
+      ],
+      "resulting_notable_text": [
+        "Success. The fixed deposit has been created.",
+        "Back to Account"
+      ]
+    }
+  ],
+  "final_observation": {
+    "url": "http://localhost:3000/accounts/1/fd/confirm",
+    "headings": [
+      "Fixed Deposit Opened"
+    ],
+    "notable_text": [
+      "Success. The fixed deposit has been created.",
+      "Back to Account"
+    ],
+    "data_rows": [
+      "FD Reference Number | FD000037",
+      "Account Number | ***0000",
+      "Principal Amount | 100000",
+      "Tenure | 12 months",
+      "Interest Rate | 6.5% p.a.",
+      "Maturity Date | 2027-09-21",
+      "Maturity Amount | 106500.00"
+    ],
+    "candidates": [
+      {
+        "id": 0,
+        "action_type": "click",
+        "role": "button",
+        "name": "Ask",
+        "options": null,
+        "current_value": null
+      },
+      {
+        "id": 1,
+        "action_type": "click",
+        "role": "link",
+        "name": "Back to Account",
+        "options": null,
+        "current_value": null
+      }
+    ]
+  },
+  "escalations": []
+}

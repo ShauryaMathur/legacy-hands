@@ -1,0 +1,367 @@
+{
+  "artifact_id": "open_new_account_v1",
+  "capability_name": "open_new_account",
+  "description": "Open a brand-new bank account for a customer who does not exist yet, given their full name, date of birth, address, phone, ID proof type (aadhaar or pan), ID proof number, account type (savings or current), and an initial deposit. Always stops and hands off to a human to verify the ID proof before the account is created -- this is not authorization gated by a flag, the agent has no way to perform ID verification itself. Returns the new account number once a human has verified and completed it.",
+  "version": 1,
+  "status": "approved",
+  "entry_points": {
+    "from_dashboard": {
+      "precondition_path": [],
+      "resumes_at": "n1_open_new_account",
+      "start_url": "http://localhost:3000/dashboard"
+    }
+  },
+  "input_schema": {
+    "full_name": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "dob": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "address": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "phone": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "id_proof_type": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "aadhaar",
+        "pan"
+      ]
+    },
+    "id_proof_number": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "account_type": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "savings",
+        "current"
+      ]
+    },
+    "initial_deposit": {
+      "type": "number",
+      "required": true,
+      "enum": null
+    }
+  },
+  "output_schema": {
+    "account_number": {
+      "type": "string",
+      "format": null
+    }
+  },
+  "nodes": {
+    "n1_open_new_account": {
+      "action": {
+        "action_type": "click",
+        "purpose": "open_new_account",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Open New Account"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n2_full_name",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n2_full_name": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "full_name",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Full Name"
+        },
+        "param": "full_name",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n3_date_of_birth",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n3_date_of_birth": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "date_of_birth",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Date of Birth"
+        },
+        "param": "dob",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n4_address",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n4_address": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "address",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Address"
+        },
+        "param": "address",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n5_phone",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n5_phone": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "phone",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Phone"
+        },
+        "param": "phone",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n6_id_proof_type",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n6_id_proof_type": {
+      "action": {
+        "action_type": "select",
+        "purpose": "id_proof_type",
+        "target": {
+          "kind": "static",
+          "role": "select",
+          "name": "ID Proof Type"
+        },
+        "param": "id_proof_type",
+        "option_map": {
+          "-- select --": "-- select --",
+          "aadhaar": "AADHAAR",
+          "pan": "PAN"
+        },
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n7_id_proof_number",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n7_id_proof_number": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "id_proof_number",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "ID Proof Number"
+        },
+        "param": "id_proof_number",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n8_account_type",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n8_account_type": {
+      "action": {
+        "action_type": "select",
+        "purpose": "account_type",
+        "target": {
+          "kind": "static",
+          "role": "select",
+          "name": "Account Type"
+        },
+        "param": "account_type",
+        "option_map": {
+          "-- select --": "-- select --",
+          "savings": "Savings",
+          "current": "Current"
+        },
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n9_initial_deposit",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n9_initial_deposit": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "initial_deposit",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Initial Deposit"
+        },
+        "param": "initial_deposit",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_new_account",
+          "matcher": "Open New Account",
+          "outcome": null,
+          "next": "n10_continue",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n10_continue": {
+      "action": {
+        "action_type": "click",
+        "purpose": "continue",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Continue"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_id_verification_required",
+          "matcher": "ID Verification Required",
+          "outcome": null,
+          "next": "n11_verify_id_proof_open_account",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n11_verify_id_proof_open_account": {
+      "action": {
+        "action_type": "click",
+        "purpose": "verify_id_proof_open_account",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Verify ID Proof & Open Account"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false,
+        "human_only": true
+      },
+      "edges": [
+        {
+          "purpose": "account_opened",
+          "matcher": "Account Opened",
+          "outcome": "account_opened",
+          "next": null,
+          "terminal": true,
+          "extract": {
+            "account_number": "Account Number"
+          }
+        }
+      ]
+    }
+  },
+  "tenant_overrides": {}
+}

@@ -1,0 +1,201 @@
+<%
+/* Included on every authenticated page (requires `operator` in scope) so a
+   teller can ask the agent something from wherever they already are,
+   instead of navigating away to /agent-console first. Same underlying
+   /agent/invoke SSE call agent_console.ejs makes -- this isn't a second
+   implementation, just a collapsed, omnipresent way to reach the same one.
+   Deliberately excluded from login.ejs (not authenticated yet) and
+   agent_console.ejs itself (that page already *is* this, full-size). */
+%>
+<div id="agentWidgetBubble" style="position:fixed; bottom:16px; right:16px; width:56px; height:56px; border-radius:50%; background:#2c5aa0; color:white; text-align:center; line-height:56px; font-size:24px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.3); z-index:9999;">&#128172;</div>
+
+<div id="agentWidgetPanel" hidden style="position:fixed; bottom:80px; right:16px; width:360px; max-height:70vh; background:white; border:2px solid #2c5aa0; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.3); z-index:9999; display:flex; flex-direction:column; font-size:13px;">
+  <div style="background:#2c5aa0; color:white; padding:8px; font-weight:bold;">
+    Agent &mdash; <%= operator.name %>
+    <span id="agentWidgetClose" style="float:right; cursor:pointer;">&times;</span>
+  </div>
+  <div style="padding:8px; overflow-y:auto;">
+    <textarea id="agentWidgetGoal" rows="2" style="width:100%; box-sizing:border-box;" placeholder="Ask the agent to do something..."></textarea>
+    <div style="margin:4px 0;">
+      <label><input type="checkbox" id="agentWidgetAllowRisky"> allow risky actions</label>
+    </div>
+    <button id="agentWidgetRun" style="width:100%;">Ask</button>
+    <div id="agentWidgetEscalation" hidden style="background:#fff3cd; border:1px solid #cc9a06; padding:6px; margin-top:6px; font-weight:bold;"></div>
+    <div id="agentWidgetResult" style="margin-top:6px;"></div>
+    <img id="agentWidgetScreenshot" style="display:none; max-width:100%; border:1px solid #999; margin-top:6px;">
+    <pre id="agentWidgetLog" style="border:1px solid #ccc; height:160px; overflow-y:auto; padding:4px; white-space:pre-wrap; margin-top:6px; background:#fafafa;"></pre>
+  </div>
+</div>
+
+<script>
+(function () {
+  var AGENT_SERVICE_URL = "http://localhost:8000";
+  var OPERATOR_ID = <%= operator.id %>;
+
+  var bubble = document.getElementById("agentWidgetBubble");
+  var panel = document.getElementById("agentWidgetPanel");
+  var closeBtn = document.getElementById("agentWidgetClose");
+  var logPanel = document.getElementById("agentWidgetLog");
+  var resultDiv = document.getElementById("agentWidgetResult");
+  var escalationDiv = document.getElementById("agentWidgetEscalation");
+  var goalInput = document.getElementById("agentWidgetGoal");
+  var allowRiskyInput = document.getElementById("agentWidgetAllowRisky");
+  var runButton = document.getElementById("agentWidgetRun");
+
+  bubble.addEventListener("click", function () { panel.hidden = false; bubble.hidden = true; });
+  closeBtn.addEventListener("click", function () { panel.hidden = true; bubble.hidden = false; });
+
+  function appendLog(line) {
+    logPanel.textContent += line + "\n";
+    logPanel.scrollTop = logPanel.scrollHeight;
+  }
+
+  function hideEscalation() {
+    escalationDiv.hidden = true;
+    escalationDiv.innerHTML = "";
+  }
+
+  function showEscalation(runId, reason, candidates) {
+    escalationDiv.innerHTML = "";
+    var message = document.createElement("div");
+    message.textContent = "⏸ " + reason;
+    escalationDiv.appendChild(message);
+
+    var buttonRow = document.createElement("div");
+    buttonRow.style.marginTop = "4px";
+    (candidates || []).forEach(function (c) {
+      var btn = document.createElement("button");
+      btn.textContent = c.action_type + ' "' + c.name + '"';
+      btn.addEventListener("click", function () { respondToEscalation(runId, "act " + c.id, buttonRow); });
+      buttonRow.appendChild(btn);
+      buttonRow.appendChild(document.createTextNode(" "));
+    });
+    var declineBtn = document.createElement("button");
+    declineBtn.textContent = "Decline";
+    declineBtn.addEventListener("click", function () { respondToEscalation(runId, "decline", buttonRow); });
+    buttonRow.appendChild(declineBtn);
+    escalationDiv.appendChild(buttonRow);
+    escalationDiv.hidden = false;
+  }
+
+  async function postEscalationCommand(runId, command) {
+    await fetch(AGENT_SERVICE_URL + "/agent/" + runId + "/respond", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command: command })
+    });
+  }
+
+  async function respondToEscalation(runId, command, buttonRow) {
+    buttonRow.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+    appendLog("  [you clicked] " + command);
+    try {
+      await postEscalationCommand(runId, command);
+      if (command.indexOf("act ") === 0) await postEscalationCommand(runId, "resume");
+    } catch (err) {
+      appendLog("  [you clicked] ERROR: " + err);
+      buttonRow.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  // Best-effort page-context capture: this app has no ids/test-ids to hook
+  // into (deliberately, bank-app-plan.md), so the widget uses the exact
+  // same "find the <tr> by its label text" trick Perceiver itself relies
+  // on. If the current page shows an Account Number row, tell the agent --
+  // lets a teller say "open an FD for this account" from Account Detail
+  // without retyping the number, and gives ReplayOrchestrator's entry-point
+  // resolution something real to match a precondition against.
+  function currentPageAccountNumber() {
+    var rows = document.querySelectorAll("tr");
+    for (var i = 0; i < rows.length; i++) {
+      var cells = rows[i].querySelectorAll("td");
+      if (cells.length === 2 && cells[0].textContent.trim() === "Account Number") {
+        return cells[1].textContent.trim();
+      }
+    }
+    return null;
+  }
+
+  function buildGoal(typed) {
+    var accountNumber = currentPageAccountNumber();
+    if (accountNumber && typed.indexOf(accountNumber) === -1) {
+      return typed + " (You are currently viewing account " + accountNumber + ".)";
+    }
+    return typed;
+  }
+
+  runButton.addEventListener("click", function () { runGoal(buildGoal(goalInput.value), allowRiskyInput.checked); });
+
+  async function runGoal(goal, allowRisky) {
+    logPanel.textContent = "";
+    resultDiv.textContent = "running...";
+    hideEscalation();
+    runButton.disabled = true;
+
+    var resp;
+    try {
+      resp = await fetch(AGENT_SERVICE_URL + "/agent/invoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal: goal, allow_risky: allowRisky, operator_id: OPERATOR_ID })
+      });
+    } catch (err) {
+      resultDiv.textContent = "ERROR: could not reach agent service (" + err + ")";
+      runButton.disabled = false;
+      return;
+    }
+
+    if (resp.status === 409) {
+      var body = await resp.json();
+      resultDiv.textContent = "BUSY: " + body.error;
+      runButton.disabled = false;
+      return;
+    }
+
+    var reader = resp.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = "";
+
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var parts = buffer.split("\n\n");
+      buffer = parts.pop();
+
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        if (part.indexOf("data: ") !== 0) continue;
+        var event = JSON.parse(part.slice(6));
+
+        if (event.type === "route") {
+          appendLog("[router] matched=" + (event.matched_capability || "(none, will discover)") + " -- " + event.reasoning);
+        } else if (event.type === "screenshot") {
+          var shot = document.getElementById("agentWidgetScreenshot");
+          shot.src = "data:image/jpeg;base64," + event.image;
+          shot.style.display = "block";
+        } else if (event.type === "log") {
+          appendLog("[" + event.phase + "] " + JSON.stringify(event).slice(0, 200));
+          if (event.phase === "escalate") {
+            showEscalation(event.run_id, event.reason, event.candidates);
+          } else if (event.phase === "escalate_resolved") {
+            hideEscalation();
+          }
+        } else if (event.type === "saved_draft") {
+          appendLog("[recorder] saved new draft capability '" + event.capability_name + "'");
+        } else if (event.type === "record_failed") {
+          appendLog("[recorder] could not save a capability: " + event.detail);
+        } else if (event.type === "final") {
+          hideEscalation();
+          var status = event.status || event.outcome;
+          resultDiv.textContent = "[" + event.mode + "] " + status +
+            (event.outputs ? " -- " + JSON.stringify(event.outputs) : "") +
+            (event.detail ? " -- " + event.detail : "");
+        } else if (event.type === "error") {
+          hideEscalation();
+          resultDiv.textContent = "ERROR: " + event.detail;
+        }
+      }
+    }
+    runButton.disabled = false;
+  }
+})();
+</script>

@@ -1,6 +1,8 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 
+const AGENT_SERVICE_URL = process.env.AGENT_SERVICE_URL || 'http://localhost:8000';
+
 module.exports = function authRoutes(pool) {
   const router = express.Router();
 
@@ -36,6 +38,14 @@ module.exports = function authRoutes(pool) {
   });
 
   router.post('/logout', (req, res) => {
+    const operatorId = req.session.operator && req.session.operator.id;
+    if (operatorId) {
+      // Best-effort, not awaited: logout must never fail or hang just because the
+      // agent service is down or slow. This is the *primary* way an AgentSession's
+      // Playwright browser gets closed promptly -- its own idle sweep is only a
+      // backstop for a session nobody explicitly ended (agent-console-plan.md).
+      fetch(`${AGENT_SERVICE_URL}/agent/session/${operatorId}/end`, { method: 'POST' }).catch(() => {});
+    }
     req.session.destroy(() => {
       res.redirect('/login');
     });

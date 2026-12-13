@@ -1,0 +1,57 @@
+{
+  "inputs": {
+    "account_number": "***0028",
+    "principal_amount": 90000,
+    "tenure_months": 24
+  },
+  "status": "success",
+  "outcome": "success",
+  "outputs": {
+    "fd_reference_number": "FD000039",
+    "maturity_date": "2028-09-21"
+  },
+  "node_id": "n9_confirm",
+  "step": 9,
+  "detail": null,
+  "escalations": [
+    {
+      "reason": "node n9_confirm action is risky/irreversible (kind='static' role='button' name='Confirm')",
+      "context_label": "n9_confirm",
+      "screenshot_path": "escalation_n9_confirm.png",
+      "human_actions": [
+        "click button 'Confirm' value=''"
+      ],
+      "turns": [
+        {
+          "step": 1,
+          "url_before": "http://localhost:3000/accounts/5/fd/new",
+          "action": {
+            "action_type": "click",
+            "candidate_id": 0,
+            "value": "",
+            "goal_achieved": false,
+            "reasoning": "performed by a human during escalation, not the Decider"
+          },
+          "candidate_acted_on": {
+            "id": 0,
+            "action_type": "click",
+            "role": "button",
+            "name": "Confirm",
+            "options": null,
+            "current_value": null
+          },
+          "outcome": "continued",
+          "dialog_messages": [],
+          "resulting_headings": [
+            "Fixed Deposit Opened"
+          ],
+          "resulting_notable_text": [
+            "Success. The fixed deposit has been created.",
+            "Back to Account"
+          ]
+        }
+      ],
+      "resolution": "resumed"
+    }
+  ]
+}

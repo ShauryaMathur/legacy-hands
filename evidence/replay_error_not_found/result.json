@@ -1,0 +1,14 @@
+{
+  "inputs": {
+    "account_number": "***0000",
+    "principal_amount": 50000,
+    "tenure_months": 12
+  },
+  "status": "business_outcome",
+  "outcome": "business_outcome:no_records_found",
+  "outputs": {},
+  "node_id": "n4_row_match_view",
+  "step": 4,
+  "detail": "no table row found containing '[REDACTED_ACCT]0000' (matching input 'account_number')",
+  "escalations": []
+}

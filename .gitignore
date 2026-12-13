@@ -1,3 +1,16 @@
 node_modules/
 .env
 *.log
+
+# Python (agent/)
+.venv/
+__pycache__/
+*.pyc
+
+# Dev-only proof-of-concept output — unredacted, not the graded /evidence/
+agent/scripts/step1_output/
+agent/scripts/step2_output/
+agent/scripts/replay_output/
+agent/artifacts/_record_evidence
+agent/scripts/console_output/
+agent/.env.example

@@ -22,7 +22,10 @@
 <table border="1" cellpadding="4" cellspacing="0">
   <tr>
     <td>Principal Amount</td>
-    <td><input type="text" name="principal" value="<%= principal %>"></td>
+    <td>
+      <input type="text" name="principal" value="<%= principal %>">
+      <br><small>Minimum: &#8377;<%= minPrincipal.toLocaleString('en-IN') %></small>
+    </td>
   </tr>
   <tr>
     <td>Tenure</td>
@@ -42,6 +45,8 @@
   </tr>
 </table>
 </form>
+
+<%- include('partials/agent_widget', { operator: operator }) %>
 
 </body>
 </html>

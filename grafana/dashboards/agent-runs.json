@@ -1,0 +1,60 @@
+{
+  "title": "Discovery Agent Runs",
+  "uid": "discovery-agent-runs",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "type": "query",
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "query": "label_values(run_id)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": false,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Run timeline (filter by run_id above to replay one run step by step)",
+      "type": "logs",
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 16, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "sortOrder": "Ascending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "loki", "uid": "Loki" },
+          "expr": "{job=\"discovery_agent\", run_id=~\"$run_id\"}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Outcome counts (success vs. business outcomes vs. stuck)",
+      "type": "table",
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "loki", "uid": "Loki" },
+          "queryType": "instant",
+          "expr": "sum by (outcome_match) (count_over_time({job=\"discovery_agent\", phase=\"outcome_check\"} | json | outcome_match != \"continue\" [$__range]))"
+        }
+      ]
+    }
+  ]
+}

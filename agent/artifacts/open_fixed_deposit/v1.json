@@ -1,0 +1,285 @@
+{
+  "artifact_id": "open_fixed_deposit_v1",
+  "capability_name": "open_fixed_deposit",
+  "description": "Open a new fixed deposit on an existing account, given the account number, the principal amount to deposit, and the tenure in months (6, 12, 24, or 36). Returns the FD reference number and maturity date on success.",
+  "version": 1,
+  "status": "approved",
+  "entry_points": {
+    "from_dashboard": {
+      "precondition_path": [],
+      "resumes_at": "n1_search_customers_accounts",
+      "start_url": "http://localhost:3000/dashboard"
+    }
+  },
+  "input_schema": {
+    "account_number": {
+      "type": "string",
+      "required": true,
+      "enum": null
+    },
+    "principal_amount": {
+      "type": "number",
+      "required": true,
+      "enum": null
+    },
+    "tenure_months": {
+      "type": "integer",
+      "required": true,
+      "enum": [
+        6,
+        12,
+        24,
+        36
+      ]
+    }
+  },
+  "output_schema": {
+    "fd_reference_number": {
+      "type": "string",
+      "format": null
+    },
+    "maturity_date": {
+      "type": "string",
+      "format": null
+    }
+  },
+  "nodes": {
+    "n1_search_customers_accounts": {
+      "action": {
+        "action_type": "click",
+        "purpose": "search_customers_accounts",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Search Customers / Accounts"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n2_account_number_name_phone",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n2_account_number_name_phone": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "account_number_name_phone",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Account Number / Name / Phone"
+        },
+        "param": "account_number",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n3_search",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n3_search": {
+      "action": {
+        "action_type": "click",
+        "purpose": "search",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Search"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_search_customers_accounts",
+          "matcher": "Search Customers / Accounts",
+          "outcome": null,
+          "next": "n4_row_match_view",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n4_row_match_view": {
+      "action": {
+        "action_type": "click",
+        "purpose": "row_match_view",
+        "target": {
+          "kind": "row_match",
+          "role": "link",
+          "control_name": "View",
+          "match_param": "account_number"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_account_detail",
+          "matcher": "Account Detail",
+          "outcome": null,
+          "next": "n5_open_fd",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n5_open_fd": {
+      "action": {
+        "action_type": "click",
+        "purpose": "open_fd",
+        "target": {
+          "kind": "static",
+          "role": "link",
+          "name": "Open FD"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_fixed_deposit",
+          "matcher": "Open Fixed Deposit",
+          "outcome": null,
+          "next": "n6_principal_amount",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n6_principal_amount": {
+      "action": {
+        "action_type": "fill",
+        "purpose": "principal_amount",
+        "target": {
+          "kind": "static",
+          "role": "textbox",
+          "name": "Principal Amount"
+        },
+        "param": "principal_amount",
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_fixed_deposit",
+          "matcher": "Open Fixed Deposit",
+          "outcome": null,
+          "next": "n7_tenure",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n7_tenure": {
+      "action": {
+        "action_type": "select",
+        "purpose": "tenure",
+        "target": {
+          "kind": "static",
+          "role": "select",
+          "name": "Tenure"
+        },
+        "param": "tenure_months",
+        "option_map": {
+          "6": "6 months (5.5% p.a.)",
+          "12": "12 months (6.5% p.a.)",
+          "24": "24 months (7% p.a.)",
+          "36": "36 months (7.5% p.a.)"
+        },
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_open_fixed_deposit",
+          "matcher": "Open Fixed Deposit",
+          "outcome": null,
+          "next": "n8_continue",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n8_continue": {
+      "action": {
+        "action_type": "click",
+        "purpose": "continue",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Continue"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": null,
+        "risky": false
+      },
+      "edges": [
+        {
+          "purpose": "reached_review_fixed_deposit",
+          "matcher": "Review Fixed Deposit",
+          "outcome": null,
+          "next": "n9_confirm",
+          "terminal": false,
+          "extract": null
+        }
+      ]
+    },
+    "n9_confirm": {
+      "action": {
+        "action_type": "click",
+        "purpose": "confirm",
+        "target": {
+          "kind": "static",
+          "role": "button",
+          "name": "Confirm"
+        },
+        "param": null,
+        "option_map": null,
+        "expect_dialog": {
+          "pattern": "Are you sure you want to submit this Fixed Deposit request?"
+        },
+        "risky": true
+      },
+      "edges": [
+        {
+          "purpose": "success",
+          "matcher": "Fixed Deposit Opened",
+          "outcome": "success",
+          "next": null,
+          "terminal": true,
+          "extract": {
+            "fd_reference_number": "FD Reference Number",
+            "maturity_date": "Maturity Date"
+          }
+        }
+      ]
+    }
+  },
+  "tenant_overrides": {}
+}

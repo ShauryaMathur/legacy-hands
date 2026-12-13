@@ -9,6 +9,16 @@ services:
       DATABASE_URL: postgres://bankapp:bankapp_pw@postgres:5432/bankapp
       SESSION_SECRET: local-dev-session-secret-change-me
       PORT: 3000
+      # The agent service runs on the HOST (not in Docker -- headed Playwright
+      # needs a real display), so "localhost" from inside this container means
+      # this container, not the host -- confirmed as a real bug live: logout's
+      # notification to the agent service was silently failing (swallowed by
+      # its own best-effort .catch()) because of exactly this. host.docker.internal
+      # is Docker Desktop's DNS name for the host; extra_hosts below makes the
+      # same name resolve on native Linux Docker too.
+      AGENT_SERVICE_URL: http://host.docker.internal:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
   postgres:
@@ -21,6 +31,31 @@ services:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+
+  # Optional observability layer (observability-plan.md) -- polish on top of
+  # the required file-based JSONL logging in evidence/runs/, which already
+  # satisfies assignment Section 3.5 on its own. Behind a profile so a plain
+  # `docker compose up` (bank-app + postgres) is unaffected; opt in with
+  # `docker compose --profile observability up`.
+  loki:
+    image: grafana/loki:3.1.1
+    profiles: ["observability"]
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    profiles: ["observability"]
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/etc/grafana/dashboards
+    depends_on: [loki]
 
 volumes:
   pgdata:

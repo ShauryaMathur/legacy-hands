@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "account_number": "***0007",
+    "principal_amount": 75000,
+    "tenure_months": 24
+  },
+  "status": "success",
+  "outcome": "success",
+  "outputs": {
+    "fd_reference_number": "FD000038",
+    "maturity_date": "2028-09-21"
+  },
+  "node_id": "n9_confirm",
+  "step": 9,
+  "detail": null,
+  "escalations": []
+}

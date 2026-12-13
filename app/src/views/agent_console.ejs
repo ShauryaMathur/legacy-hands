@@ -21,7 +21,7 @@
     <td>Authorize risky actions</td>
     <td>
       <input type="checkbox" id="allowRiskyInput">
-      <span>(skip human escalation for irreversible steps, e.g. FD Confirm -- otherwise the agent pauses and needs a human at its own terminal)</span>
+      <span>(skip human escalation for irreversible steps, e.g. FD Confirm -- otherwise the agent pauses right here and asks you to click one of the actions shown. Some steps, like verifying an ID document, always pause regardless of this checkbox -- see README.md's "Human-only vs. risky actions")</span>
     </td>
   </tr>
   <tr>
@@ -29,14 +29,26 @@
   </tr>
 </table>
 
+
+<div id="escalationBanner" hidden style="background: #fff3cd; border: 2px solid #cc9a06; padding: 10px; margin: 10px 0; font-weight: bold;"></div>
+
 <h3>Result</h3>
 <div id="resultBanner">(nothing run yet)</div>
+
+<h3>Live view</h3>
+<p>
+  <img id="liveScreenshot" style="max-width: 500px; border: 1px solid black; display: none;">
+  <span id="liveScreenshotPlaceholder">(this is a screenshot of the automation's own browser window,
+  taken after every action -- not your browser tab; see README.md's "Floating widget..." section
+  for why those are two different browser processes)</span>
+</p>
 
 <h3>Log</h3>
 <pre id="logPanel" style="border: 1px solid black; height: 400px; overflow-y: scroll; padding: 5px; white-space: pre-wrap;"></pre>
 
 <script>
 var AGENT_SERVICE_URL = "http://localhost:8000";
+var OPERATOR_ID = <%= operator.id %>;
 
 document.getElementById("runButton").addEventListener("click", function () {
   runGoal(document.getElementById("goalInput").value, document.getElementById("allowRiskyInput").checked);
@@ -46,6 +58,70 @@ function appendLog(line) {
   var panel = document.getElementById("logPanel");
   panel.textContent += line + "\n";
   panel.scrollTop = panel.scrollHeight;
+}
+
+function hideEscalation() {
+  var banner = document.getElementById("escalationBanner");
+  banner.hidden = true;
+  banner.innerHTML = "";
+}
+
+function showEscalation(runId, reason, candidates) {
+  var banner = document.getElementById("escalationBanner");
+  banner.innerHTML = "";
+
+  var message = document.createElement("div");
+  message.textContent = "⏸ Human action needed: " + reason;
+  banner.appendChild(message);
+
+  var buttonRow = document.createElement("div");
+  buttonRow.style.marginTop = "8px";
+
+  (candidates || []).forEach(function (c) {
+    var btn = document.createElement("button");
+    btn.textContent = c.action_type + ' ' + c.role + ': "' + c.name + '"';
+    btn.addEventListener("click", function () {
+      respondToEscalation(runId, "act " + c.id, buttonRow);
+    });
+    buttonRow.appendChild(btn);
+    buttonRow.appendChild(document.createTextNode(" "));
+  });
+
+  var declineBtn = document.createElement("button");
+  declineBtn.textContent = "Decline (abort run)";
+  declineBtn.addEventListener("click", function () {
+    respondToEscalation(runId, "decline", buttonRow);
+  });
+  buttonRow.appendChild(declineBtn);
+
+  banner.appendChild(buttonRow);
+  banner.hidden = false;
+}
+
+async function postEscalationCommand(runId, command) {
+  await fetch(AGENT_SERVICE_URL + "/agent/" + runId + "/respond", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ command: command })
+  });
+}
+
+async function respondToEscalation(runId, command, buttonRow) {
+  var buttons = buttonRow.querySelectorAll("button");
+  buttons.forEach(function (b) { b.disabled = true; });
+  appendLog("  [you clicked] " + command);
+  try {
+    await postEscalationCommand(runId, command);
+    if (command.indexOf("act ") === 0) {
+      // A human clicking one button should be the whole interaction, not
+      // "click act, then remember to separately click resume" -- so the
+      // second half of that two-step terminal grammar is sent automatically.
+      await postEscalationCommand(runId, "resume");
+    }
+  } catch (err) {
+    appendLog("  [you clicked] ERROR sending command: " + err);
+    buttons.forEach(function (b) { b.disabled = false; });
+  }
 }
 
 function summarizeLogEvent(event) {
@@ -71,6 +147,12 @@ function summarizeLogEvent(event) {
   if (event.phase === "record") {
     return "  recorded graph: " + event.node_count + " nodes";
   }
+  if (event.phase === "escalate") {
+    return "  escalate: " + event.reason;
+  }
+  if (event.phase === "escalate_resolved") {
+    return "  resolution: " + event.resolution;
+  }
   return "  " + event.phase + ": " + JSON.stringify(event);
 }
 
@@ -79,16 +161,23 @@ async function runGoal(goal, allowRisky) {
   var resultBanner = document.getElementById("resultBanner");
   logPanel.textContent = "";
   resultBanner.textContent = "running...";
+  hideEscalation();
 
   var resp;
   try {
     resp = await fetch(AGENT_SERVICE_URL + "/agent/invoke", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ goal: goal, allow_risky: allowRisky })
+      body: JSON.stringify({ goal: goal, allow_risky: allowRisky, operator_id: OPERATOR_ID })
     });
   } catch (err) {
     resultBanner.textContent = "ERROR: could not reach agent service at " + AGENT_SERVICE_URL + " (" + err + ")";
+    return;
+  }
+
+  if (resp.status === 409) {
+    var busyBody = await resp.json();
+    resultBanner.textContent = "BUSY: " + busyBody.error;
     return;
   }
 
@@ -112,19 +201,37 @@ async function runGoal(goal, allowRisky) {
 
       if (event.type === "route") {
         appendLog("[router] matched=" + (event.matched_capability || "(none, will discover)") + " -- " + event.reasoning);
+      } else if (event.type === "screenshot") {
+        var img = document.getElementById("liveScreenshot");
+        img.src = "data:image/jpeg;base64," + event.image;
+        img.style.display = "block";
+        document.getElementById("liveScreenshotPlaceholder").style.display = "none";
       } else if (event.type === "log") {
         if (event.phase === "act") stepCounter++;
         appendLog("step " + event.step_index + " [" + event.phase + "]" + summarizeLogEvent(event).replace(/^  \w+:/, ""));
+
+        // The automation is genuinely paused right now, waiting on a human --
+        // right here, not at a terminal. Render one button per blocked
+        // candidate (usually exactly one: "Confirm", "Approve", or "Verify ID
+        // Proof & Open Account") plus a Decline, so the whole interaction
+        // stays in this tab.
+        if (event.phase === "escalate") {
+          showEscalation(event.run_id, event.reason, event.candidates);
+        } else if (event.phase === "escalate_resolved") {
+          hideEscalation();
+        }
       } else if (event.type === "saved_draft") {
         appendLog("[recorder] saved NEW capability '" + event.capability_name + "' as a DRAFT -- needs approval before it can replay unattended (scripts/approve_capability.py)");
       } else if (event.type === "record_failed") {
         appendLog("[recorder] could not save a reusable capability from this run: " + event.detail);
       } else if (event.type === "final") {
+        hideEscalation(); // safety net -- escalate_resolved should already have cleared this
         var status = event.status || (event.outcome === "success" ? "success" : event.outcome);
         resultBanner.textContent = "[" + event.mode + "] " + status +
           (event.outputs ? " -- outputs: " + JSON.stringify(event.outputs) : "") +
           (event.detail ? " -- " + event.detail : "");
       } else if (event.type === "error") {
+        hideEscalation();
         resultBanner.textContent = "ERROR: " + event.detail;
       }
     }

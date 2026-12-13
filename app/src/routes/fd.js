@@ -1,7 +1,9 @@
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { loadAccountWithCustomer } = require('./accounts');
-const { FD_ALLOWED_ROLES, FD_AUTO_APPROVE_ROLES, FD_TENURE_OPTIONS, FD_INTEREST_RATES } = require('../config');
+const {
+  FD_ALLOWED_ROLES, FD_AUTO_APPROVE_ROLES, FD_TENURE_OPTIONS, FD_INTEREST_RATES, FD_MIN_PRINCIPAL_AMOUNT,
+} = require('../config');
 const { computeFdMaturity, validateFdInput, createFixedDeposit } = require('../lib/fdOperations');
 
 module.exports = function fdRoutes(pool) {
@@ -18,6 +20,7 @@ module.exports = function fdRoutes(pool) {
       account,
       tenureOptions: FD_TENURE_OPTIONS,
       rates: FD_INTEREST_RATES,
+      minPrincipal: FD_MIN_PRINCIPAL_AMOUNT,
       errors: [],
       principal: '',
       tenure: '',
@@ -39,6 +42,7 @@ module.exports = function fdRoutes(pool) {
         account,
         tenureOptions: FD_TENURE_OPTIONS,
         rates: FD_INTEREST_RATES,
+        minPrincipal: FD_MIN_PRINCIPAL_AMOUNT,
         errors,
         principal: req.body.principal || '',
         tenure: req.body.tenure || '',
@@ -71,6 +75,7 @@ module.exports = function fdRoutes(pool) {
         account,
         tenureOptions: FD_TENURE_OPTIONS,
         rates: FD_INTEREST_RATES,
+        minPrincipal: FD_MIN_PRINCIPAL_AMOUNT,
         errors,
         principal: req.body.principal || '',
         tenure: req.body.tenure || '',

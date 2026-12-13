@@ -1,0 +1,291 @@
+{
+  "purposes": {
+    "success": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Fixed Deposit Opened",
+      "outcome_kind": "success",
+      "universal": true
+    },
+    "account_opened": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Account Opened",
+      "outcome_kind": "success",
+      "universal": true
+    },
+    "pending_supervisor_approval": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Awaiting Supervisor Approval",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "permission_denied": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Permission Denied",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "no_records_found": {
+      "kind": "outcome",
+      "role": "text",
+      "matcher": "No records found",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "invalid_credentials": {
+      "kind": "outcome",
+      "role": "text",
+      "matcher": "Invalid username or password",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "not_found": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Not Found",
+      "outcome_kind": "hard_failure",
+      "universal": true
+    },
+    "invalid_fd_principal": {
+      "kind": "outcome",
+      "role": "text",
+      "matcher": "Principal amount must be at least",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "invalid_fd_tenure": {
+      "kind": "outcome",
+      "role": "text",
+      "matcher": "Tenure must be one of the offered options",
+      "outcome_kind": "business_outcome",
+      "universal": true
+    },
+    "search_customers_accounts": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Search Customers / Accounts",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "account_number_name_phone": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Account Number / Name / Phone",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "search": {
+      "kind": "action",
+      "role": "button",
+      "matcher": "Search",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "row_match_view": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "row_match:View",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "open_fd": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Open FD",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "principal_amount": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Principal Amount",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "tenure": {
+      "kind": "action",
+      "role": "select",
+      "matcher": "Tenure",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "continue": {
+      "kind": "action",
+      "role": "button",
+      "matcher": "Continue",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "confirm": {
+      "kind": "action",
+      "role": "button",
+      "matcher": "Confirm",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_search_customers_accounts": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Search Customers / Accounts",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_account_detail": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Account Detail",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_open_fixed_deposit": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Open Fixed Deposit",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_review_fixed_deposit": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Review Fixed Deposit",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "account_detail": {
+      "kind": "outcome",
+      "role": "heading",
+      "matcher": "Account Detail",
+      "outcome_kind": "success",
+      "universal": false
+    },
+    "pending_approvals": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Pending Approvals",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "review": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Review",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "approve": {
+      "kind": "action",
+      "role": "button",
+      "matcher": "Approve",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_pending_approvals": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Pending Approvals",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_review_approval_request": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Review Approval Request",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "open_new_account": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Open New Account",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "full_name": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Full Name",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "date_of_birth": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Date of Birth",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "address": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Address",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "phone": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Phone",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "id_proof_type": {
+      "kind": "action",
+      "role": "select",
+      "matcher": "ID Proof Type",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "id_proof_number": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "ID Proof Number",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "account_type": {
+      "kind": "action",
+      "role": "select",
+      "matcher": "Account Type",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "initial_deposit": {
+      "kind": "action",
+      "role": "textbox",
+      "matcher": "Initial Deposit",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "verify_id_proof_open_account": {
+      "kind": "action",
+      "role": "button",
+      "matcher": "Verify ID Proof & Open Account",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_open_new_account": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "Open New Account",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "reached_id_verification_required": {
+      "kind": "checkpoint",
+      "role": "heading",
+      "matcher": "ID Verification Required",
+      "outcome_kind": null,
+      "universal": true
+    },
+    "back_to_search": {
+      "kind": "action",
+      "role": "link",
+      "matcher": "Back to Search",
+      "outcome_kind": null,
+      "universal": true
+    }
+  }
+}
